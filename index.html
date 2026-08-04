@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0055a4">
+<title>CUIDARE 3D - Cuidados PCD PRO</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+  --azul: #0055a4;
+  --azul2: #0088cc;
+  --azul3: #00b4d8;
+  --verde: #18a558;
+  --verde2: #2ecc71;
+  --bg: #0a0e1a;
+  --card: rgba(255,255,255,0.05);
+  --card2: rgba(255,255,255,0.08);
+  --text: #e8edf2;
+  --text2: #8899bb;
+  --danger: #ff4757;
+  --amarelo: #ffc107;
+  --dourado: #f5a623;
+  --roxo: #6c2bd9;
+  --brilho: rgba(0,180,216,0.3);
+}
+
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:0}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:70px;min-height:100vh;overflow-x:hidden}
+
+/* ========== FUNDO 3D ANIMADO ========== */
+.fundo-3d {
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;
+  background:radial-gradient(ellipse at 20% 50%, #0a1628 0%, #0d1a2b 40%, #0a0e1a 100%);
+  overflow:hidden;
+}
+.fundo-3d .particula {
+  position:absolute;border-radius:50%;background:rgba(0,180,216,0.05);
+  animation:flutuar 20s ease-in-out infinite;
+}
+.fundo-3d .particula:nth-child(1){width:300px;height:300px;top:-50px;left:-50px;animation-delay:0s}
+.fundo-3d .particula:nth-child(2){width:400px;height:400px;bottom:-100px;right:-100px;animation-delay:5s;background:rgba(108,43,217,0.05)}
+.fundo-3d .particula:nth-child(3){width:200px;height:200px;top:40%;left:60%;animation-delay:10s;background:rgba(0,180,216,0.03)}
+@keyframes flutuar{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-30px) scale(1.1)}50%{transform:translate(-20px,20px) scale(0.9)}75%{transform:translate(10px,10px) scale(1.05)}}
+
+/* ========== HEADER 3D ========== */
+header {
+  position:relative;z-index:10;
+  background:linear-gradient(135deg,rgba(0,85,164,0.9),rgba(0,136,204,0.85),rgba(0,180,216,0.8));
+  backdrop-filter:blur(20px);
+  padding:10px 14px;
+  border-radius:0 0 28px 28px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 40px rgba(0,85,164,0.4),inset 0 1px 0 rgba(255,255,255,0.15);
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  transform-style:preserve-3d;
+  perspective:1000px;
+}
+header::after {
+  content:'';position:absolute;bottom:-10px;left:10%;width:80%;height:20px;
+  background:radial-gradient(ellipse,rgba(0,180,216,0.3),transparent);
+  filter:blur(15px);
+}
+.logo-container{display:flex;align-items:center;gap:8px;flex:1;transform:translateZ(20px)}
+.logo-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:rgba(255,255,255,0.12);border-radius:14px;position:relative;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);box-shadow:0 4px 20px rgba(0,0,0,0.2);transform:rotateY(-5deg) translateZ(10px);transition:transform 0.5s}
+.logo-icon:hover{transform:rotateY(0deg) translateZ(20px) scale(1.05)}
+.logo-icon .coracao{font-size:20px;color:#ff6b8a;animation:pulse-heart 2s ease-in-out infinite;text-shadow:0 0 30px rgba(255,107,138,0.3)}
+.logo-icon .maos{position:absolute;bottom:-2px;right:-2px;font-size:13px;background:rgba(255,255,255,0.15);border-radius:50%;padding:2px;color:var(--verde2)}
+@keyframes pulse-heart{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.logo-texto{display:flex;flex-direction:column;line-height:1.1;transform:translateZ(15px)}
+.logo-texto .nome{font-size:22px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(to right,#fff,#90d5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-shadow:0 0 40px rgba(0,180,216,0.2)}
+.logo-texto .slogan{font-size:8px;opacity:0.8;letter-spacing:2px;font-weight:300;text-transform:uppercase;-webkit-text-fill-color:#b0d4ff}
+.logo-texto .slogan span{color:var(--dourado);-webkit-text-fill-color:var(--dourado);font-weight:600}
+.btn-menu,.btn-tema{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:8px 10px;font-size:18px;cursor:pointer;color:#fff;transition:all 0.3s;backdrop-filter:blur(10px);transform:translateZ(10px)}
+.btn-menu:hover,.btn-tema:hover{background:rgba(255,255,255,0.2);transform:translateZ(20px) scale(1.05);box-shadow:0 8px 30px rgba(0,0,0,0.3)}
+.btn-tema{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+/* ========== SIDEBAR 3D ========== */
+.sidebar-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:20;display:none;opacity:0;transition:opacity 0.5s;backdrop-filter:blur(8px)}
+.sidebar-overlay.aberto{display:block;opacity:1}
+.sidebar{position:fixed;top:0;left:-320px;width:300px;height:100%;background:rgba(26,42,58,0.95);backdrop-filter:blur(20px);z-index:25;transition:left 0.5s cubic-bezier(0.4,0,0.2,1);box-shadow:10px 0 60px rgba(0,0,0,0.5);overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:2px;border-right:1px solid rgba(255,255,255,0.05);transform:perspective(1000px) rotateY(10deg);transform-origin:left}
+.sidebar.aberto{left:0;transform:perspective(1000px) rotateY(0deg)}
+.sidebar-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:8px}
+.sidebar-header .logo-mini{display:flex;align-items:center;gap:6px}
+.sidebar-header .logo-mini .coracao{font-size:18px;color:#ff6b8a}
+.sidebar-header .logo-mini span{font-size:16px;font-weight:700;background:linear-gradient(to right,#fff,#90d5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar-header .btn-fechar{background:transparent;border:0;font-size:22px;cursor:pointer;color:#8899bb;padding:0 6px;transition:all 0.3s}
+.sidebar-header .btn-fechar:hover{color:#fff;transform:rotate(90deg)}
+.sidebar .grupo-menu{margin-bottom:2px}
+.sidebar .grupo-menu .titulo-grupo{font-size:9px;text-transform:uppercase;color:#556688;font-weight:700;padding:6px 10px 2px;letter-spacing:1px}
+.sidebar button{background:transparent;border:0;border-radius:10px;padding:8px 10px;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;gap:8px;width:100%;font-size:13px;color:#99aabb;font-weight:500}
+.sidebar button:hover{background:rgba(0,180,216,0.1);color:#fff;transform:translateX(5px)}
+.sidebar button:active{transform:scale(0.97)}
+.sidebar button.ativo{background:linear-gradient(135deg,rgba(0,85,164,0.3),rgba(0,180,216,0.2));color:#fff;border:1px solid rgba(0,180,216,0.2);box-shadow:0 4px 20px rgba(0,180,216,0.1)}
+.sidebar button .icone{font-size:16px;width:22px;text-align:center}
+.sidebar button .badge-sidebar{margin-left:auto;background:var(--danger);color:#fff;font-size:8px;font-weight:700;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 3px;box-shadow:0 0 20px rgba(255,71,87,0.3)}
+.sidebar-footer{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:2px}
+
+/* ========== NAVEGAÇÃO INFERIOR 3D ========== */
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:92%;max-width:500px;background:rgba(26,42,58,0.85);backdrop-filter:blur(20px);border-radius:20px;padding:6px 8px;display:flex;gap:4px;justify-content:space-around;z-index:10;border:1px solid rgba(255,255,255,0.06);box-shadow:0 8px 40px rgba(0,0,0,0.4),0 0 60px rgba(0,180,216,0.05)}
+nav button{background:transparent;border:0;border-radius:14px;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0px;color:#556688;font-size:8px;font-weight:600;transition:all 0.4s;min-width:44px;position:relative}
+nav button span{font-size:18px;display:block;transition:transform 0.4s}
+nav button:hover{color:#88bbdd;transform:translateY(-4px)}
+nav button:active{transform:scale(0.92)}
+nav button.ativo{color:#fff}
+nav button.ativo span{transform:scale(1.15) translateY(-4px)}
+nav button.ativo::before{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:20px;height:3px;background:linear-gradient(90deg,var(--azul),var(--azul3));border-radius:10px;box-shadow:0 0 20px rgba(0,180,216,0.4)}
+nav button .badge-nav{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;font-size:7px;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 3px;border:2px solid rgba(26,42,58,0.8);box-shadow:0 0 20px rgba(255,71,87,0.3)}
+
+/* ========== CARDS 3D ========== */
+.card {
+  background:var(--card);
+  backdrop-filter:blur(10px);
+  border-radius:20px;
+  padding:14px;
+  margin-bottom:12px;
+  border:1px solid rgba(255,255,255,0.04);
+  box-shadow:0 8px 32px rgba(0,0,0,0.2),inset 0 1px 0 rgba(255,255,255,0.04);
+  transition:all 0.5s cubic-bezier(0.4,0,0.2,1);
+  transform-style:preserve-3d;
+  perspective:800px;
+}
+.card:hover {
+  transform:translateY(-4px) rotateX(2deg) rotateY(2deg);
+  box-shadow:0 16px 48px rgba(0,0,0,0.3),0 0 60px rgba(0,180,216,0.05);
+  border-color:rgba(0,180,216,0.1);
+}
+.card .brilho {
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,0.03),transparent 70%);
+  pointer-events:none;border-radius:20px;
+}
+main{max-width:1000px;margin:auto;position:relative;z-index:1;padding:8px}
+.page{display:none;padding:6px;animation:fadeIn 0.6s ease}
+.page.active{display:block}
+@keyframes fadeIn{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+
+.stat {
+  text-align:center;
+  background:linear-gradient(135deg,rgba(0,85,164,0.15),rgba(0,180,216,0.05));
+  padding:14px 10px;
+  border-radius:16px;
+  border:1px solid rgba(0,180,216,0.06);
+  transition:all 0.4s;
+  transform-style:preserve-3d;
+  perspective:500px;
+}
+.stat:hover {
+  transform:translateY(-6px) scale(1.02) rotateX(4deg);
+  box-shadow:0 12px 40px rgba(0,180,216,0.1);
+  border-color:rgba(0,180,216,0.15);
+}
+.stat b{font-size:26px;background:linear-gradient(135deg,#4dabf7,#00b4d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.stat .label{font-size:11px;color:#8899bb;margin-top:4px;display:block}
+
+input,select,textarea {
+  width:100%;padding:10px 12px;margin:4px 0;
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:12px;
+  background:rgba(255,255,255,0.04);
+  color:#e8edf2;
+  font-size:13px;
+  transition:all 0.4s;
+  backdrop-filter:blur(10px);
+}
+input:focus,select:focus,textarea:focus {
+  border-color:rgba(0,180,216,0.3);
+  outline:none;
+  box-shadow:0 0 0 4px rgba(0,180,216,0.05),0 8px 30px rgba(0,0,0,0.2);
+  transform:scale(1.01);
+  background:rgba(255,255,255,0.06);
+}
+input::placeholder,select::placeholder,textarea::placeholder{color:#556688}
+input[readonly]{background:rgba(0,180,216,0.05);border-color:rgba(0,180,216,0.1)}
+
+button {
+  border:0;border-radius:12px;padding:10px 16px;
+  cursor:pointer;font-weight:700;font-size:13px;
+  transition:all 0.4s cubic-bezier(0.4,0,0.2,1);
+  transform-style:preserve-3d;
+}
+button:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+button:active{transform:scale(0.95)}
+.primary{background:linear-gradient(135deg,#0055a4,#0088cc);color:#fff;box-shadow:0 4px 20px rgba(0,85,164,0.3)}
+.primary:hover{box-shadow:0 8px 30px rgba(0,85,164,0.4)}
+.success{background:linear-gradient(135deg,#18a558,#2ecc71);color:#fff;box-shadow:0 4px 20px rgba(24,165,88,0.3)}
+.success:hover{box-shadow:0 8px 30px rgba(24,165,88,0.4)}
+.danger{background:linear-gradient(135deg,#d93025,#ff4757);color:#fff;box-shadow:0 4px 20px rgba(217,48,37,0.3)}
+.danger:hover{box-shadow:0 8px 30px rgba(217,48,37,0.4)}
+.muted{background:rgba(255,255,255,0.06);color:#8899bb;border:1px solid rgba(255,255,255,0.04)}
+.muted:hover{background:rgba(255,255,255,0.1);color:#fff}
+
+.list{margin-top:6px}
+.item {
+  background:rgba(255,255,255,0.03);
+  padding:10px 12px;border-radius:12px;margin:4px 0;
+  border-left:3px solid rgba(0,180,216,0.3);
+  transition:all 0.3s;
+  backdrop-filter:blur(5px);
+}
+.item:hover{background:rgba(255,255,255,0.06);transform:translateX(4px)}
+.actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+
+.check {
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;margin:3px 0;
+  background:rgba(255,255,255,0.03);
+  border-radius:12px;
+  transition:all 0.3s;
+  border:1px solid transparent;
+}
+.check:hover{background:rgba(255,255,255,0.06);border-color:rgba(0,180,216,0.05)}
+.check input[type="checkbox"] {
+  width:18px;height:18px;accent-color:#00b4d8;
+  border-radius:6px;cursor:pointer;
+}
+.small{font-size:11px;color:#556688}
+.badge {
+  display:inline-block;padding:2px 8px;border-radius:20px;
+  background:rgba(24,165,88,0.15);color:#7ddfa0;
+  font-size:10px;font-weight:600;
+  border:1px solid rgba(24,165,88,0.1);
+}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.timeline{border-left:2px solid rgba(0,180,216,0.2);padding-left:12px}
+.timeline .item{position:relative;border-left:0}
+.timeline .item:before{content:'';position:absolute;left:-16px;top:12px;width:8px;height:8px;background:linear-gradient(135deg,#0055a4,#00b4d8);border-radius:50%;box-shadow:0 0 20px rgba(0,180,216,0.2)}
+canvas{max-height:250px;width:100%;border-radius:12px;background:rgba(0,0,0,0.2)}
+.dor-scale{display:flex;gap:8px;align-items:center;margin:8px 0}
+.dor-scale input[type="range"]{flex:1;height:6px;border-radius:10px;background:linear-gradient(90deg,#2ecc71,#ffc107,#ff4757);-webkit-appearance:none}
+.dor-scale input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#0055a4,#00b4d8);cursor:pointer;box-shadow:0 0 30px rgba(0,180,216,0.3)}
+.dor-scale span{font-size:20px;font-weight:bold;min-width:30px;text-align:center}
+.alerta{background:rgba(255,193,7,0.08);border-left:4px solid #ffc107;padding:8px 12px;border-radius:10px;margin:4px 0;backdrop-filter:blur(5px)}
+.lembrete{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(0,85,164,0.08);border-radius:12px;margin:3px 0;border:1px solid rgba(0,180,216,0.05)}
+.lembrete.ativo{border-left:4px solid var(--verde)}
+.lembrete.pendente{border-left:4px solid var(--amarelo)}
+.prontuario-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prontuario-grid .item{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:10px;border-left:3px solid rgba(0,180,216,0.2)}
+.qr-container{display:flex;justify-content:center;padding:10px;background:rgba(255,255,255,0.05);border-radius:16px}
+.cuidador-card{background:rgba(0,85,164,0.08);border-radius:12px;padding:10px;margin:4px 0;border-left:4px solid rgba(0,180,216,0.3);backdrop-filter:blur(5px)}
+.cuidado-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.cuidado-tabs button{padding:6px 14px;border-radius:12px;background:rgba(255,255,255,0.04);color:#8899bb;font-weight:600;font-size:11px;border:1px solid transparent}
+.cuidado-tabs button.ativo-tab{background:linear-gradient(135deg,rgba(0,85,164,0.2),rgba(0,180,216,0.1));color:#fff;border-color:rgba(0,180,216,0.1);box-shadow:0 4px 20px rgba(0,180,216,0.05)}
+.tab-content{display:none}
+.tab-content.ativo-tab{display:block;animation:fadeIn 0.4s ease}
+.peso-alternativo{background:rgba(255,193,7,0.05);border-radius:14px;padding:12px;margin:8px 0;border:1px solid rgba(255,193,7,0.08);backdrop-filter:blur(5px)}
+.status-indicador{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.status-ok{background:var(--verde);box-shadow:0 0 20px rgba(24,165,88,0.3)}
+.status-alerta{background:var(--amarelo);box-shadow:0 0 20px rgba(255,193,7,0.3)}
+.status-critico{background:var(--danger);box-shadow:0 0 20px rgba(255,71,87,0.3)}
+.section-title{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.section-title h2{margin:0;font-size:16px;color:#fff}
+.section-title .sub{font-size:10px;color:#556688;font-weight:400;letter-spacing:0.5px}
+
+/* ========== SCROLLBAR 3D ========== */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,0.02)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#0055a4,#00b4d8);border-radius:10px}
+
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)} .grid-3{grid-template-columns:repeat(3,1fr)} .grid-4{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:480px){.logo-texto .nome{font-size:17px}nav{width:96%;padding:4px 4px}nav button{min-width:36px;font-size:7px}nav button span{font-size:14px}.card{padding:10px}.stat b{font-size:20px}}
+</style>
+</head>
+<body>
+
+<!-- ========== FUNDO 3D ========== -->
+<div class="fundo-3d">
+  <div class="particula"></div>
+  <div class="particula"></div>
+  <div class="particula"></div>
+  <div class="particula" style="width:150px;height:150px;top:60%;left:20%;animation-delay:15s;background:rgba(108,43,217,0.03)"></div>
+  <div class="particula" style="width:250px;height:250px;top:10%;right:10%;animation-delay:8s;background:rgba(0,180,216,0.02)"></div>
+</div>
+
+<!-- ========== SIDEBAR ========== -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="fecharSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mini"><span class="coracao">❤️</span><span>CUIDARE</span></div>
+    <button class="btn-fechar" onclick="fecharSidebar()">✕</button>
+  </div>
+  <div class="grupo-menu">
+    <div class="titulo-grupo">📌 Principal</div>
+    <button onclick="abrirSidebar('inicio')" data-pagina="inicio" class="ativo"><span class="icone">🏠</span> Início</button>
+    <button onclick="abrirSidebar('pacientes')" data-pagina="pacientes"><span class="icone">👤</span> Pacientes</button>
+    <button onclick="abrirSidebar('avaliacoes')" data-pagina="avaliacoes"><span class="icone">🩺</span> Avaliações</button>
+    <button onclick="abrirSidebar('escalas')" data-pagina="escalas"><span class="icone">📋</span> Escalas</button>
+  </div>
+  <div class="grupo-menu">
+    <div class="titulo-grupo">📋 Registros</div>
+    <button onclick="abrirSidebar('cuidados')" data-pagina="cuidados"><span class="icone">❤️</span> Cuidados</button>
+    <button onclick="abrirSidebar('tratamento')" data-pagina="tratamento"><span class="icone">💊</span> Tratamento</button>
+    <button onclick="abrirSidebar('registros')" data-pagina="registros"><span class="icone">📝</span> Registros</button>
+  </div>
+  <div class="grupo-menu">
+    <div class="titulo-grupo">⚙️ Utilitários</div>
+    <button onclick="abrirSidebar('relatorios')" data-pagina="relatorios"><span class="icone">📄</span> Relatórios</button>
+    <button onclick="abrirSidebar('backup')" data-pagina="backup"><span class="icone">💾</span> Backup</button>
+  </div>
+  <div class="sidebar-footer">
+    <button onclick="fecharSidebar();toggleTema()"><span class="icone">🌓</span> Alternar Tema</button>
+  </div>
+</div>
+
+<!-- ========== HEADER ========== -->
+<header>
+  <button class="btn-menu" onclick="abrirSidebar()">☰</button>
+  <div class="logo-container">
+    <div class="logo-icon"><span class="coracao">❤️</span><span class="maos">🤝</span></div>
+    <div class="logo-texto"><span class="nome">CUIDARE</span><span class="slogan">CUIDAR · INCLUIR · <span>TRANSFORMAR</span></span></div>
+  </div>
+  <button class="btn-tema" onclick="toggleTema()">🌙</button>
+</header>
+
+<main>
+<!-- ========== INÍCIO ========== -->
+<section id="inicio" class="page active">
+<div class="card"><div class="brilho"></div><h2 style="font-size:16px">📊 Dashboard</h2>
+<div class="grid grid-4">
+<div class="stat"><b id="nPac">0</b><span class="label">Pacientes</span></div>
+<div class="stat"><b id="nCui">0</b><span class="label">Cuidadores</span></div>
+<div class="stat"><b id="nMed">0</b><span class="label">Medicamentos</span></div>
+<div class="stat"><b id="nPla">0</b><span class="label">Plantões</span></div>
+</div></div>
+<div class="card"><div class="brilho"></div><h3 style="font-size:14px">👤 Paciente selecionado</h3><div id="resumoPaciente">Nenhum paciente selecionado.</div></div>
+<div class="card" id="alertasCard"><div class="brilho"></div><h3 style="font-size:14px">🔔 Alertas</h3><div id="alertasContainer"></div></div>
+<div class="card"><div class="brilho"></div><h3 style="font-size:14px">📊 Resumo de Saúde</h3><div id="resumoSaude"></div></div>
+<div class="card"><div class="brilho"></div><h3 style="font-size:14px">📈 Tendências</h3><canvas id="graficoTendencias"></canvas></div>
+</section>
+
+<!-- ========== PACIENTES ========== -->
+<section id="pacientes" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>👤 Gestão de Pacientes</h2><span class="sub">Cadastro · Lista · Prontuário</span></div>
+<div class="cuidado-tabs">
+<button class="ativo-tab" onclick="trocarTabPaciente('tabCadastro')">📝 Cadastro</button>
+<button onclick="trocarTabPaciente('tabLista')">📋 Lista</button>
+<button onclick="trocarTabPaciente('tabProntuario')">📄 Prontuário</button>
+</div>
+<div id="tabCadastro" class="tab-content ativo-tab">
+<input id="pNome" placeholder="Nome completo">
+<input id="pNascimento" type="date">
+<input id="pDiagnostico" placeholder="Diagnóstico">
+<input id="pAlergias" placeholder="Alergias">
+<input id="pResponsavel" placeholder="Responsável">
+<input id="pTelefone" placeholder="Telefone">
+<textarea id="pObs" placeholder="Observações" rows="2"></textarea>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<button class="primary" onclick="salvarPaciente()">💾 Salvar</button>
+<button class="muted" onclick="limparFormPaciente()">🗑️ Limpar</button>
+</div>
+</div>
+<div id="tabLista" class="tab-content"><input id="buscaPaciente" oninput="renderPacientes()" placeholder="🔎 Pesquisar"><div id="listaPacientes"></div></div>
+<div id="tabProntuario" class="tab-content"><button class="primary" onclick="gerarPDFProntuario()" style="margin-bottom:6px">📄 Gerar PDF</button><div id="prontuarioConteudo" class="prontuario-grid"></div><div style="margin-top:8px"><h4 style="font-size:13px">📊 Indicadores</h4><div id="indicadoresSaude"></div></div></div>
+</div>
+</section>
+
+<!-- ========== AVALIAÇÕES ========== -->
+<section id="avaliacoes" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>🩺 Avaliações Clínicas</h2><span class="sub">MC · Sinais · Dor · Glicemia</span></div>
+<div class="cuidado-tabs">
+<button class="ativo-tab" onclick="trocarTabAvaliacao('tabMC')">📏 MC</button>
+<button onclick="trocarTabAvaliacao('tabSinais')">🩺 Sinais</button>
+<button onclick="trocarTabAvaliacao('tabDor')">😣 Dor</button>
+<button onclick="trocarTabAvaliacao('tabGlicemia')">🩸 Glicemia</button>
+</div>
+<div id="tabMC" class="tab-content ativo-tab">
+<div class="small">Paciente: <b id="mcPaciente">nenhum</b></div>
+<div class="peso-alternativo"><h4 style="font-size:12px;color:#ffc107">⚖️ Métodos para estimar peso (PCD)</h4>
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px">
+<div><label style="font-size:11px;color:#8899bb">Fórmula de Chumlea</label>
+<input id="mcAlturaEstimada" type="number" step="0.01" placeholder="Altura (m)" oninput="estimarPesoChumlea()">
+<input id="mcCircBraco" type="number" step="0.1" placeholder="Circ. braço (cm)" oninput="estimarPesoChumlea()">
+<input id="mcCircPanturrilha" type="number" step="0.1" placeholder="Circ. panturrilha (cm)" oninput="estimarPesoChumlea()">
+<input id="mcPesoEstimado" readonly placeholder="Peso estimado (kg)" style="background:rgba(0,180,216,0.05);font-weight:bold;color:#4dabf7"></div>
+<div><label style="font-size:11px;color:#8899bb">IMC Alternativo</label>
+<input id="mcAlturaAlt" type="number" step="0.01" placeholder="Altura (m)" oninput="calcularIMCAlternativo()">
+<select id="mcClassificacaoAlt" onchange="calcularIMCAlternativo()"><option value="">Classificação</option><option value="16">Muito magro</option><option value="18.5">Magro</option><option value="22">Normal</option><option value="27">Sobrepeso</option><option value="32">Obeso</option></select>
+<input id="mcPesoAlt" readonly placeholder="Peso estimado (kg)" style="background:rgba(0,180,216,0.05);font-weight:bold;color:#4dabf7"></div>
+</div>
+<button class="primary" onclick="usarPesoEstimado()" style="margin-top:4px;width:100%;font-size:12px">📥 Usar peso estimado</button>
+</div>
+<input id="mcData" type="date">
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><input id="mcPeso" type="number" step="0.1" placeholder="Peso (kg)" oninput="calcularIMC()"><input id="mcAltura" type="number" step="0.01" placeholder="Altura (m)" oninput="calcularIMC()"></div>
+<input id="mcImc" readonly placeholder="IMC">
+<div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:4px"><input id="mcBraco" type="number" step="0.1" placeholder="Braço (cm)"><input id="mcAntebraco" type="number" step="0.1" placeholder="Antebraço (cm)"><input id="mcAbdomen" type="number" step="0.1" placeholder="Abdômen (cm)"></div>
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:4px"><input id="mcCoxa" type="number" step="0.1" placeholder="Coxa (cm)"><input id="mcPanturrilha" type="number" step="0.1" placeholder="Panturrilha (cm)"></div>
+<textarea id="mcObs" placeholder="Observações" rows="2"></textarea>
+<div class="grid" style="grid-template-columns:1fr 1fr"><button class="primary" onclick="salvarMC()">💾 Salvar</button><button class="muted" onclick="limparFormMC()">🗑️ Limpar</button></div>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📈 Evolução</h4><canvas id="graficoMC"></canvas><div id="historicoMC"></div></div>
+</div>
+<div id="tabSinais" class="tab-content">
+<input id="sData" type="datetime-local">
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><input id="sPressao" placeholder="Pressão (ex: 120x80)"><input id="sFc" type="number" placeholder="FC (bpm)"></div>
+<div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:4px"><input id="sFr" type="number" placeholder="FR (irpm)"><input id="sTemp" type="number" step="0.1" placeholder="Temperatura (°C)"><input id="sSat" type="number" placeholder="SatO₂ (%)"></div>
+<input id="sGlicemia" type="number" placeholder="Glicemia (mg/dL)">
+<textarea id="sObs" placeholder="Obs" rows="2"></textarea>
+<button class="primary" onclick="salvarSinais()">💾 Registrar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaSinais"></div></div>
+</div>
+<div id="tabDor" class="tab-content">
+<input id="dData" type="datetime-local">
+<div class="dor-scale"><span>😊</span><input id="dNivel" type="range" min="0" max="10" value="0" oninput="atualizarValorDor()"><span>😭</span></div>
+<div class="emojis-dor" id="dEmoji" style="text-align:center;font-size:28px">😊</div>
+<div style="text-align:center;font-weight:bold;font-size:18px;color:#4dabf7" id="dValor">0 / 10</div>
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><select id="dLocal"><option value="">Localização</option><option>Cabeça</option><option>Pescoço</option><option>Ombro</option><option>Braço</option><option>Perna</option><option>Abdômen</option><option>Costas</option></select><select id="dTipo"><option value="">Tipo</option><option>Aguda</option><option>Crônica</option><option>Neuropática</option><option>Nociceptiva</option></select></div>
+<textarea id="dObs" placeholder="Obs" rows="2"></textarea>
+<button class="primary" onclick="salvarDor()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaDor"></div><canvas id="graficoDor"></canvas></div>
+</div>
+<div id="tabGlicemia" class="tab-content">
+<input id="gData" type="datetime-local">
+<select id="gPeriodo"><option value="">Período</option><option>Jejum</option><option>Pré-refeição</option><option>Pós-refeição</option><option>Aleatório</option></select>
+<input id="gValor" type="number" step="0.1" placeholder="Valor (mg/dL)">
+<select id="gAlimentacao"><option value="">Alimentação prévia</option><option>Normal</option><option>Pouca</option><option>Grande quantidade</option><option>Jejum</option></select>
+<textarea id="gObs" placeholder="Obs" rows="2"></textarea>
+<button class="primary" onclick="salvarGlicemia()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaGlicemia"></div><canvas id="graficoGlicemia"></canvas></div>
+</div>
+</div>
+</section>
+
+<!-- ========== ESCALAS ========== -->
+<section id="escalas" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>📋 Escalas de Avaliação</h2><span class="sub">Braden · Glasgow · Morse</span></div>
+<div class="cuidado-tabs">
+<button class="ativo-tab" onclick="trocarTabEscala('tabBraden')">🛏️ Braden</button>
+<button onclick="trocarTabEscala('tabGlasgow')">🧠 Glasgow</button>
+<button onclick="trocarTabEscala('tabMorse')">🚶 Morse</button>
+</div>
+<div id="tabBraden" class="tab-content ativo-tab">
+<div class="small">Paciente: <b id="bradenPaciente">nenhum</b></div>
+<input id="bData" type="datetime-local">
+<select id="bPercepcao"><option value="">Percepção</option><option value="1">1 - Limitada</option><option value="2">2 - Muito limitada</option><option value="3">3 - Levemente limitada</option><option value="4">4 - Nenhuma</option></select>
+<select id="bUmidade"><option value="">Umidade</option><option value="1">1 - Constante</option><option value="2">2 - Muito úmida</option><option value="3">3 - Ocasional</option><option value="4">4 - Rara</option></select>
+<select id="bAtividade"><option value="">Atividade</option><option value="1">1 - Acamado</option><option value="2">2 - Cadeirante</option><option value="3">3 - Deambula pouco</option><option value="4">4 - Deambula</option></select>
+<select id="bMobilidade"><option value="">Mobilidade</option><option value="1">1 - Imóvel</option><option value="2">2 - Muito limitada</option><option value="3">3 - Levemente limitada</option><option value="4">4 - Normal</option></select>
+<select id="bNutricao"><option value="">Nutrição</option><option value="1">1 - Muito pobre</option><option value="2">2 - Inadequada</option><option value="3">3 - Adequada</option><option value="4">4 - Excelente</option></select>
+<select id="bFriccao"><option value="">Fricção</option><option value="1">1 - Problema</option><option value="2">2 - Potencial</option><option value="3">3 - Nenhum</option></select>
+<div style="padding:8px;background:rgba(0,180,216,0.05);border-radius:12px;margin:6px 0;border:1px solid rgba(0,180,216,0.05)"><b>Total:</b> <span id="bScore" style="color:#4dabf7">0</span> <span id="bRisco" class="badge">Aguardando</span></div>
+<button class="primary" onclick="salvarBraden()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaBraden"></div></div>
+</div>
+<div id="tabGlasgow" class="tab-content">
+<input id="glData" type="datetime-local">
+<select id="glAbertura"><option value="">Abertura ocular</option><option value="4">4 - Espontânea</option><option value="3">3 - À voz</option><option value="2">2 - À dor</option><option value="1">1 - Nenhuma</option></select>
+<select id="glVerbal"><option value="">Verbal</option><option value="5">5 - Orientado</option><option value="4">4 - Confuso</option><option value="3">3 - Palavras inapropriadas</option><option value="2">2 - Sons</option><option value="1">1 - Nenhuma</option></select>
+<select id="glMotora"><option value="">Motora</option><option value="6">6 - Obedece</option><option value="5">5 - Localiza dor</option><option value="4">4 - Retirada</option><option value="3">3 - Flexão anormal</option><option value="2">2 - Extensão</option><option value="1">1 - Nenhuma</option></select>
+<div style="padding:8px;background:rgba(0,180,216,0.05);border-radius:12px;margin:6px 0;border:1px solid rgba(0,180,216,0.05)"><b>Total:</b> <span id="glScore" style="color:#4dabf7">0</span> <span id="glClassificacao" class="badge">Aguardando</span></div>
+<button class="primary" onclick="salvarGlasgow()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaGlasgow"></div></div>
+</div>
+<div id="tabMorse" class="tab-content">
+<input id="mData" type="datetime-local">
+<select id="mHistorico"><option value="">Quedas</option><option value="0">Não</option><option value="25">Sim</option></select>
+<select id="mDiagnostico"><option value="">Diagnóstico secundário</option><option value="0">Não</option><option value="15">Sim</option></select>
+<select id="mAuxilio"><option value="">Auxílio</option><option value="0">Nenhum</option><option value="15">Muleta</option><option value="30">Andador</option></select>
+<select id="mTerapia"><option value="">Terapia IV</option><option value="0">Não</option><option value="20">Sim</option></select>
+<select id="mMarcha"><option value="">Marcha</option><option value="0">Normal</option><option value="10">Comprometida</option></select>
+<select id="mEstado"><option value="">Estado mental</option><option value="0">Orientado</option><option value="15">Desorientado</option></select>
+<div style="padding:8px;background:rgba(0,180,216,0.05);border-radius:12px;margin:6px 0;border:1px solid rgba(0,180,216,0.05)"><b>Total:</b> <span id="mScore" style="color:#4dabf7">0</span> <span id="mRisco" class="badge">Aguardando</span></div>
+<button class="primary" onclick="salvarMorse()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaMorse"></div></div>
+</div>
+</div>
+</section>
+
+<!-- ========== CUIDADOS ========== -->
+<section id="cuidados" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>❤️ Cuidados Diários</h2><span class="sub">Checklist · Necessidades · Hidratação</span></div>
+<div class="small">Paciente: <b id="cdPaciente">nenhum</b></div>
+<div class="cuidado-tabs">
+<button class="ativo-tab" onclick="trocarTabCuidado('tabCuidadosCheck')">❤️ Cuidados</button>
+<button onclick="trocarTabCuidado('tabNecessidades')">🚽 Necessidades</button>
+<button onclick="trocarTabCuidado('tabHidratacao')">💧 Hidratação</button>
+</div>
+<div id="tabCuidadosCheck" class="tab-content ativo-tab">
+<label class="check"><input type="checkbox" id="cuAlimentacao"> Alimentação</label>
+<label class="check"><input type="checkbox" id="cuHidratacao"> Hidratação</label>
+<label class="check"><input type="checkbox" id="cuBanho"> Banho</label>
+<label class="check"><input type="checkbox" id="cuHigiene"> Higiene oral</label>
+<label class="check"><input type="checkbox" id="cuCurativo"> Curativo</label>
+<label class="check"><input type="checkbox" id="cuDecubito"> Mudança de decúbito</label>
+<textarea id="cuObs" placeholder="Observações" rows="2"></textarea>
+<button class="success" onclick="salvarCuidado()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaCuidados"></div></div>
+</div>
+<div id="tabNecessidades" class="tab-content">
+<input id="nData" type="datetime-local">
+<label class="check"><input type="checkbox" id="nDiurese"> Diurese</label>
+<label class="check"><input type="checkbox" id="nEvacuacao"> Evacuação</label>
+<label class="check"><input type="checkbox" id="nFralda"> Troca de fralda</label>
+<label class="check"><input type="checkbox" id="nColetor"> Coletor verificado</label>
+<label class="check"><input type="checkbox" id="nColostomia"> Bolsa verificada</label>
+<input id="nVolume" type="number" placeholder="Volume (ml)">
+<select id="nBristol"><option value="">Escala Bristol</option><option>Tipo 1</option><option>Tipo 2</option><option>Tipo 3</option><option>Tipo 4</option><option>Tipo 5</option><option>Tipo 6</option><option>Tipo 7</option></select>
+<textarea id="nObs" placeholder="Obs" rows="2"></textarea>
+<button class="success" onclick="salvarNecessidade()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaNecessidades"></div></div>
+</div>
+<div id="tabHidratacao" class="tab-content">
+<input id="hData" type="datetime-local">
+<input id="hVolume" type="number" step="50" placeholder="Volume (ml)">
+<select id="hTipo"><option value="">Tipo</option><option>Água</option><option>Suco</option><option>Chá</option><option>Leite</option><option>Soro</option></select>
+<select id="hVia"><option value="">Via</option><option>Oral</option><option>Enteral</option><option>GTT</option></select>
+<textarea id="hObs" placeholder="Obs" rows="2"></textarea>
+<button class="success" onclick="salvarHidratacao()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaHidratacao"></div></div>
+<div style="margin-top:6px"><b>Total hoje:</b> <span id="totalHidratacao" style="color:#4dabf7">0</span> ml</div>
+</div>
+</div>
+</section>
+
+<!-- ========== TRATAMENTO ========== -->
+<section id="tratamento" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>💊 Tratamento</h2><span class="sub">Medicamentos · Alimentação · Cuidadores</span></div>
+<div class="cuidado-tabs">
+<button class="ativo-tab" onclick="trocarTabTratamento('tabMedicamentos')">💊 Medicamentos</button>
+<button onclick="trocarTabTratamento('tabAlimentacao')">🍽️ Alimentação</button>
+<button onclick="trocarTabTratamento('tabCuidadores')">👨‍⚕️ Cuidadores</button>
+</div>
+<div id="tabMedicamentos" class="tab-content ativo-tab">
+<input id="mNome" placeholder="Medicamento">
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><input id="mDose" placeholder="Dose"><input id="mHora" type="time"></div>
+<select id="mVia"><option>Oral</option><option>GTT</option><option>Injetável</option><option>Tópica</option><option>Outra</option></select>
+<input id="mFrequencia" placeholder="Frequência (ex: 8/8h)">
+<button class="primary" onclick="salvarMedicamento()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Lista</h4><div id="listaMedicamentos"></div></div>
+</div>
+<div id="tabAlimentacao" class="tab-content">
+<input id="aData" type="datetime-local">
+<select id="aRefeicao"><option value="">Refeição</option><option>Café da manhã</option><option>Lanche</option><option>Almoço</option><option>Jantar</option><option>Ceia</option><option>Suplemento</option></select>
+<input id="aAlimento" placeholder="Alimento">
+<select id="aAceitacao"><option value="">Aceitação</option><option>Total</option><option>Parcial</option><option>Recusou</option><option>Vomitou</option></select>
+<input id="aQuantidade" type="number" step="0.5" placeholder="Quantidade">
+<textarea id="aObs" placeholder="Obs" rows="2"></textarea>
+<button class="primary" onclick="salvarAlimentacao()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Histórico</h4><div id="listaAlimentacao"></div></div>
+</div>
+<div id="tabCuidadores" class="tab-content">
+<h4 style="font-size:13px">👨‍⚕️ Cuidador</h4>
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><input id="cNome" placeholder="Nome"><input id="cTelefone" placeholder="Telefone"></div>
+<input id="cFuncao" placeholder="Função">
+<button class="primary" onclick="salvarCuidador()">💾 Salvar</button>
+<div style="margin-top:6px"><h4 style="font-size:12px;color:#8899bb">📋 Cuidadores</h4><div id="listaCuidadores"></div></div>
+<h4 style="font-size:13px;margin-top:10px">📅 Plantão</h4>
+<select id="plCuidador"><option value="">Selecione</option></select>
+<input id="plData" type="date">
+<select id="plPeriodo"><option>Manhã</option><option>Tarde</option><option>Noite</option><option>12x36</option></select>
+<div class="grid" style="grid-template-columns:1fr 1fr;gap:6px"><input id="plEntrada" type="time" onchange="calcularHoras()"><input id="plSaida" type="time" onchange="calcularHoras()"></div>
+<input id="plHoras" readonly placeholder="Horas trabalhadas">
+<textarea id="plObs" placeholder="Observações" rows="2"></textarea>
+<button class="success" onclick="salvarPlantao()">💾 Salvar plantão</button>
+<div style="margin-top:6px"><h4 style="font-size:12px;color:#8899bb">📋 Plantões</h4><div id="listaPlantoes"></div></div>
+</div>
+</div>
+</section>
+
+<!-- ========== REGISTROS ========== -->
+<section id="registros" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>📝 Registros</h2><span class="sub">Anotações · Histórico · Agenda · Lembretes</span></div>
+<div class="cuidado-tabs">
+<button class="ativo-tab" onclick="trocarTabRegistro('tabAnotacoes')">📝 Anotações</button>
+<button onclick="trocarTabRegistro('tabHistorico')">📋 Histórico</button>
+<button onclick="trocarTabRegistro('tabAgenda')">📅 Agenda</button>
+<button onclick="trocarTabRegistro('tabLembretes')">⏰ Lembretes</button>
+</div>
+<div id="tabAnotacoes" class="tab-content ativo-tab">
+<textarea id="aNota" placeholder="Digite sua anotação..." rows="3"></textarea>
+<button class="primary" onclick="salvarAnotacao()">💾 Salvar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Anotações</h4><div id="listaAnotacoes"></div></div>
+</div>
+<div id="tabHistorico" class="tab-content"><div id="linhaTempo" class="timeline"></div></div>
+<div id="tabAgenda" class="tab-content"><input id="agendaMes" type="month" onchange="renderAgenda()"><div id="agendaGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px"></div><div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Eventos</h4><div id="listaEventosAgenda"></div></div></div>
+<div id="tabLembretes" class="tab-content">
+<input id="lTitulo" placeholder="Título do lembrete">
+<input id="lData" type="datetime-local">
+<select id="lTipo"><option value="medicamento">💊 Medicamento</option><option value="cuidado">❤️ Cuidado</option><option value="consulta">🏥 Consulta</option><option value="outro">📌 Outro</option></select>
+<select id="lPrioridade"><option value="normal">Normal</option><option value="alta">🔴 Alta prioridade</option></select>
+<textarea id="lObs" placeholder="Observações" rows="2"></textarea>
+<button class="primary" onclick="salvarLembrete()">🔔 Criar</button>
+<div style="margin-top:8px"><h4 style="font-size:12px;color:#8899bb">📋 Lembretes</h4><div id="listaLembretes"></div></div>
+</div>
+</div>
+</section>
+
+<!-- ========== RELATÓRIOS ========== -->
+<section id="relatorios" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>📄 Relatórios</h2><span class="sub">Gerar e compartilhar</span></div>
+<div class="toolbar">
+<button class="primary" onclick="gerarRelatorio()">📄 Gerar</button>
+<button class="success" onclick="compartilharWhatsApp()">📲 WhatsApp</button>
+<button class="muted" onclick="exportarPDF()">📄 PDF</button>
+<button class="muted" onclick="window.print()">🖨️ Imprimir</button>
+<button class="muted" onclick="exportarCSV()">📊 CSV</button>
+</div>
+<div id="relatorio"></div>
+</div>
+</section>
+
+<!-- ========== BACKUP ========== -->
+<section id="backup" class="page">
+<div class="card"><div class="brilho"></div>
+<div class="section-title"><h2>💾 Backup</h2><span class="sub">Proteja seus dados</span></div>
+<div class="toolbar">
+<button class="primary" onclick="baixarBackup()">⬇️ Backup</button>
+<label class="muted" style="padding:8px 12px;border-radius:12px;cursor:pointer">⬆️ Restaurar <input type="file" accept=".json" onchange="restaurarBackup(event)" style="display:none"></label>
+<button class="danger" onclick="limparDados()">🗑️ Apagar</button>
+</div>
+</div>
+<div class="card"><div class="brilho"></div><h3 style="font-size:14px">📱 QR Code</h3><div id="qrContainer" class="qr-container"></div><button class="primary" onclick="gerarQRCode()">📱 Gerar QR Code</button></div>
+</section>
+</main>
+
+<!-- ========== NAVEGAÇÃO INFERIOR 3D ========== -->
+<nav>
+<button onclick="abrir('inicio')" data-pagina="inicio" class="ativo"><span>🏠</span>Início</button>
+<button onclick="abrir('pacientes')" data-pagina="pacientes"><span>👤</span>Pacientes</button>
+<button onclick="abrir('cuidados')" data-pagina="cuidados"><span>❤️</span>Cuidados</button>
+<button onclick="abrirSidebar()" style="color:#4dabf7"><span>📋</span>Menu<span class="badge-nav" id="badgeNav" style="display:none">0</span></button>
+</nav>
+
+<script>
+// ========== BANCO DE DADOS ==========
+const KEY="cuidare_v1";
+let banco=JSON.parse(localStorage.getItem(KEY)||'null')||{
+pacientes:[],cuidadores:[],mc:[],sinais:[],medicamentos:[],necessidades:[],cuidados:[],plantoes:[],
+dor:[],glicemia:[],hidratacao:[],alimentacao:[],braden:[],anotacoes:[],
+lembretes:[],glasgow:[],morse:[],agenda:[]
+};
+let pacienteAtual=localStorage.getItem(KEY+"_paciente")||"";
+
+function salvarBanco(){localStorage.setItem(KEY,JSON.stringify(banco));atualizarTudo()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function hojeInput(){return new Date().toISOString().slice(0,10)}
+function agoraLocal(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function paciente(){return banco.pacientes.find(p=>p.id===pacienteAtual)}
+function exigirPaciente(){if(!paciente()){alert("Selecione um paciente primeiro.");abrir("pacientes");return false}return true}
+
+// ========== SIDEBAR ==========
+function abrirSidebar(pagina){
+const sidebar=document.getElementById('sidebar');
+const overlay=document.getElementById('sidebarOverlay');
+sidebar.classList.toggle('aberto');
+overlay.classList.toggle('aberto');
+if(pagina){abrir(pagina);document.querySelectorAll('.sidebar button[data-pagina]').forEach(btn=>{btn.classList.toggle('ativo', btn.dataset.pagina===pagina);});}
+}
+function fecharSidebar(){document.getElementById('sidebar').classList.remove('aberto');document.getElementById('sidebarOverlay').classList.remove('aberto');}
+
+// ========== ABRIR PÁGINA ==========
+function abrir(id){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll('nav button[data-pagina]').forEach(btn=>{btn.classList.toggle('ativo', btn.dataset.pagina===id);});
+document.querySelectorAll('.sidebar button[data-pagina]').forEach(btn=>{btn.classList.toggle('ativo', btn.dataset.pagina===id);});
+if(id==="inicio"){verificarAlertas();desenharGraficoTendencias();}
+if(id==="pacientes"){renderPacientes();renderProntuario();}
+if(id==="avaliacoes"){renderMC();renderSinais();renderDor();renderGlicemia();desenharGraficoMC();desenharGraficoDor();desenharGraficoGlicemia();}
+if(id==="escalas"){renderBraden();renderGlasgow();renderMorse();}
+if(id==="cuidados"){renderCuidados();renderNecessidades();renderHidratacao();cdPaciente.textContent=paciente()?.nome||"nenhum";}
+if(id==="tratamento"){renderMedicamentos();renderAlimentacao();renderCuidadores();renderPlantoes();}
+if(id==="registros"){renderAnotacoes();renderLinhaTempo();renderAgenda();renderLembretes();}
+if(id==="relatorios")gerarRelatorio();
+fecharSidebar();
+}
+
+// ========== TEMA ==========
+function toggleTema(){document.documentElement.classList.toggle('dark')}
+
+// ========== TABS ==========
+function trocarTabPaciente(tabId){document.querySelectorAll('.cuidado-tabs .ativo-tab').forEach(el=>el.classList.remove('ativo-tab'));document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('ativo-tab'));document.querySelector(`[onclick="trocarTabPaciente('${tabId}')"]`).classList.add('ativo-tab');document.getElementById(tabId).classList.add('ativo-tab');}
+function trocarTabAvaliacao(tabId){document.querySelectorAll('.cuidado-tabs .ativo-tab').forEach(el=>el.classList.remove('ativo-tab'));document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('ativo-tab'));document.querySelector(`[onclick="trocarTabAvaliacao('${tabId}')"]`).classList.add('ativo-tab');document.getElementById(tabId).classList.add('ativo-tab');}
+function trocarTabEscala(tabId){document.querySelectorAll('.cuidado-tabs .ativo-tab').forEach(el=>el.classList.remove('ativo-tab'));document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('ativo-tab'));document.querySelector(`[onclick="trocarTabEscala('${tabId}')"]`).classList.add('ativo-tab');document.getElementById(tabId).classList.add('ativo-tab');}
+function trocarTabCuidado(tabId){document.querySelectorAll('.cuidado-tabs .ativo-tab').forEach(el=>el.classList.remove('ativo-tab'));document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('ativo-tab'));document.querySelector(`[onclick="trocarTabCuidado('${tabId}')"]`).classList.add('ativo-tab');document.getElementById(tabId).classList.add('ativo-tab');}
+function trocarTabTratamento(tabId){document.querySelectorAll('.cuidado-tabs .ativo-tab').forEach(el=>el.classList.remove('ativo-tab'));document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('ativo-tab'));document.querySelector(`[onclick="trocarTabTratamento('${tabId}')"]`).classList.add('ativo-tab');document.getElementById(tabId).classList.add('ativo-tab');}
+function trocarTabRegistro(tabId){document.querySelectorAll('.cuidado-tabs .ativo-tab').forEach(el=>el.classList.remove('ativo-tab'));document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('ativo-tab'));document.querySelector(`[onclick="trocarTabRegistro('${tabId}')"]`).classList.add('ativo-tab');document.getElementById(tabId).classList.add('ativo-tab');}
+
+// ========== PACIENTES ==========
+function salvarPaciente(){
+if(!pNome.value.trim())return alert("Informe o nome.");
+const p={id:crypto.randomUUID(),nome:pNome.value.trim(),nascimento:pNascimento.value,diagnostico:pDiagnostico.value,alergias:pAlergias.value,responsavel:pResponsavel.value,telefone:pTelefone.value,obs:pObs.value};
+banco.pacientes.push(p);pacienteAtual=p.id;localStorage.setItem(KEY+"_paciente",p.id);
+["pNome","pNascimento","pDiagnostico","pAlergias","pResponsavel","pTelefone","pObs"].forEach(id=>document.getElementById(id).value="");
+salvarBanco();alert("Paciente salvo!");
+}
+function limparFormPaciente(){["pNome","pNascimento","pDiagnostico","pAlergias","pResponsavel","pTelefone","pObs"].forEach(id=>document.getElementById(id).value="");}
+function selecionarPaciente(id){pacienteAtual=id;localStorage.setItem(KEY+"_paciente",id);atualizarTudo();abrir("inicio")}
+function excluirPaciente(id){if(confirm("Excluir este paciente?")){banco.pacientes=banco.pacientes.filter(p=>p.id!==id);if(pacienteAtual===id)pacienteAtual="";salvarBanco()}}
+function idade(data){if(!data)return "";let d=new Date(data),n=new Date(),i=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))i--;return i+" anos"}
+function renderPacientes(){
+let q=(buscaPaciente.value||"").toLowerCase();
+listaPacientes.innerHTML=banco.pacientes.filter(p=>p.nome.toLowerCase().includes(q)).map(p=>`<div class="item"><b>👤 ${esc(p.nome)}</b><br>${esc(idade(p.nascimento))} • ${esc(p.diagnostico)}<div class="actions"><button class="primary" onclick="selecionarPaciente('${p.id}')">Selecionar</button><button class="danger" onclick="excluirPaciente('${p.id}')">Excluir</button></div></div>`).join("")||"Nenhum paciente."}
+function renderProntuario(){const p=paciente();if(!p){document.getElementById('prontuarioConteudo').innerHTML='<p class="small">Selecione um paciente.</p>';return;}
+const mc=banco.mc.filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+const sinais=banco.sinais.filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+const medicamentos=banco.medicamentos.filter(x=>x.pacienteId===p.id);
+const html=`
+<div class="item"><b>👤 Identificação</b><br>${esc(p.nome)}<br>${esc(idade(p.nascimento))}<br>${esc(p.diagnostico)||'Sem diagnóstico'}</div>
+<div class="item"><b>📞 Contato</b><br>Responsável: ${esc(p.responsavel)||'-'}<br>Tel: ${esc(p.telefone)||'-'}<br>Alergias: ${esc(p.alergias)||'Nenhuma'}</div>
+<div class="item"><b>📏 Massa</b><br>Último peso: ${mc[0]?.peso??'-'} kg<br>IMC: ${mc[0]?.imc??'-'}<br>Registros: ${mc.length}</div>
+<div class="item"><b>🩺 Sinais</b><br>Última PA: ${sinais[0]?.pressao||'-'}<br>FC: ${sinais[0]?.fc||'-'} bpm<br>Registros: ${sinais.length}</div>
+<div class="item"><b>💊 Medicamentos</b><br>Total: ${medicamentos.length}<br>${medicamentos.slice(0,3).map(m=>`• ${esc(m.nome)}`).join('<br>')||'Nenhum'}</div>
+<div class="item"><b>📋 Avaliações</b><br>Dor: ${(banco.dor||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data))[0]?.nivel??'-'}/10<br>Braden: ${(banco.braden||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data))[0]?.score??'-'}<br>Glasgow: ${(banco.glasgow||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data))[0]?.score??'-'}/15</div>
+`;
+document.getElementById('prontuarioConteudo').innerHTML=html;
+const imc=mc[0]?.imc||0;
+let imcStatus=imc<18.5?'Abaixo do peso':imc<25?'Normal':imc<30?'Sobrepeso':'Obesidade';
+const ultSinal=sinais[0];
+let pressaoStatus='Normal';
+if(ultSinal?.pressao){const parts=ultSinal.pressao.split('x');if(parts.length===2){const sist=parseInt(parts[0]);if(sist>140)pressaoStatus='Alta';}}
+document.getElementById('indicadoresSaude').innerHTML=`
+<div class="grid grid-3"><div class="stat"><b>${imc||'-'}</b><span class="label">${imcStatus}</span></div>
+<div class="stat"><b>${ultSinal?.fc||'-'}</b><span class="label">FC (bpm)</span></div>
+<div class="stat"><b>${ultSinal?.pressao||'-'}</b><span class="label">${pressaoStatus}</span></div></div>`;
+}
+function gerarPDFProntuario(){alert("Use a seção Relatório > PDF.");}
+
+// ========== CUIDADORES ==========
+function salvarCuidador(){if(!cNome.value.trim())return alert("Informe o nome.");banco.cuidadores.push({id:crypto.randomUUID(),nome:cNome.value.trim(),telefone:cTelefone.value.trim(),funcao:cFuncao.value.trim()});cNome.value='';cTelefone.value='';cFuncao.value='';salvarBanco();alert("Cuidador salvo!");}
+function renderCuidadores(){const lista=document.getElementById('listaCuidadores');if(banco.cuidadores.length===0){lista.innerHTML='<p class="small">Nenhum cuidador.</p>';return;}lista.innerHTML=banco.cuidadores.map(c=>`<div class="cuidador-card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>👨‍⚕️ ${esc(c.nome)}</b><br><span class="small">📞 ${esc(c.telefone)||'Não informado'}</span><br><span class="small">📌 ${esc(c.funcao)||'Função não informada'}</span></div><button class="danger" onclick="excluirCuidador('${c.id}')" style="padding:4px 8px;font-size:11px">🗑️</button></div></div>`).join('');atualizarSelectCuidadores();}
+function excluirCuidador(id){if(confirm("Excluir?")){banco.cuidadores=banco.cuidadores.filter(c=>c.id!==id);banco.plantoes=banco.plantoes.filter(p=>p.cuidadorId!==id);salvarBanco();}}
+function atualizarSelectCuidadores(){const select=document.getElementById('plCuidador');const atual=select.value;select.innerHTML='<option value="">Selecione</option>';banco.cuidadores.forEach(c=>{select.innerHTML+=`<option value="${c.id}">${esc(c.nome)}${c.funcao?' - '+esc(c.funcao):''}</option>`;});if(atual)select.value=atual;}
+function calcularHoras(){if(!plEntrada.value||!plSaida.value){plHoras.value="";return}let [h1,m1]=plEntrada.value.split(":").map(Number);let [h2,m2]=plSaida.value.split(":").map(Number);let a=h1*60+m1,b=h2*60+m2;let d=b-a<0?b-a+1440:b-a;plHoras.value=Math.floor(d/60)+"h "+String(d%60).padStart(2,"0")+"min";}
+function salvarPlantao(){if(!exigirPaciente())return;const cuidadorId=document.getElementById('plCuidador').value;if(!cuidadorId)return alert("Selecione um cuidador.");if(!plEntrada.value||!plSaida.value)return alert("Informe entrada e saída.");calcularHoras();banco.plantoes.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,cuidadorId:cuidadorId,data:plData.value||hojeInput(),periodo:plPeriodo.value,entrada:plEntrada.value,saida:plSaida.value,horas:plHoras.value,obs:plObs.value});plObs.value='';salvarBanco();alert("Plantão salvo!");}
+function renderPlantoes(){const lista=document.getElementById('listaPlantoes');const registros=banco.plantoes.filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));if(registros.length===0){lista.innerHTML='<p class="small">Nenhum plantão.</p>';return;}lista.innerHTML=registros.map(x=>{let c=banco.cuidadores.find(c=>c.id===x.cuidadorId);return `<div class="item"><b>👨‍⚕️ ${esc(c?.nome||"Removido")}</b><br>📅 ${esc(x.data)} • ${esc(x.periodo)}<br>🕒 ${esc(x.entrada)} → ${esc(x.saida)} (${esc(x.horas)})${x.obs?`<br>📝 ${esc(x.obs)}`:''}<div class="actions"><button class="danger" onclick="excluirPlantao('${x.id}')" style="padding:4px 8px;font-size:11px">🗑️</button></div></div>`;}).join('');}
+function excluirPlantao(id){if(confirm("Excluir?")){banco.plantoes=banco.plantoes.filter(p=>p.id!==id);salvarBanco();}}
+
+// ========== MÉTODOS ALTERNATIVOS PESO ==========
+function estimarPesoChumlea(){
+const altura=parseFloat(document.getElementById('mcAlturaEstimada').value);
+const braco=parseFloat(document.getElementById('mcCircBraco').value);
+const panturrilha=parseFloat(document.getElementById('mcCircPanturrilha').value);
+if(altura>0 && braco>0 && panturrilha>0){
+const peso=(0.98*braco)+(0.42*panturrilha)+(0.33*altura*100)-42.1;
+document.getElementById('mcPesoEstimado').value=peso.toFixed(1);
+}}
+function calcularIMCAlternativo(){
+const altura=parseFloat(document.getElementById('mcAlturaAlt').value);
+const imc=parseFloat(document.getElementById('mcClassificacaoAlt').value);
+if(altura>0 && imc>0){document.getElementById('mcPesoAlt').value=(imc*altura*altura).toFixed(1);}}
+function usarPesoEstimado(){
+const pe=document.getElementById('mcPesoEstimado').value,pa=document.getElementById('mcPesoAlt').value;
+if(pe){document.getElementById('mcPeso').value=pe;calcularIMC();}
+else if(pa){document.getElementById('mcPeso').value=pa;calcularIMC();}
+else alert("Calcule o peso estimado primeiro.");
+}
+function calcularIMC(){let p=parseFloat(mcPeso.value),a=parseFloat(mcAltura.value);mcImc.value=p>0&&a>0?(p/(a*a)).toFixed(1):""}
+function salvarMC(){if(!exigirPaciente())return;calcularIMC();if(!mcPeso.value)return alert("Informe o peso.");banco.mc.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:mcData.value||hojeInput(),peso:+mcPeso.value,altura:+mcAltura.value,imc:+mcImc.value,braco:+mcBraco.value||null,antebraco:+mcAntebraco.value||null,abdomen:+mcAbdomen.value||null,coxa:+mcCoxa.value||null,panturrilha:+mcPanturrilha.value||null,obs:mcObs.value});["mcPeso","mcAltura","mcImc","mcBraco","mcAntebraco","mcAbdomen","mcCoxa","mcPanturrilha","mcObs"].forEach(id=>document.getElementById(id).value="");salvarBanco();alert("Salvo!");}
+function limparFormMC(){["mcPeso","mcAltura","mcImc","mcBraco","mcAntebraco","mcAbdomen","mcCoxa","mcPanturrilha","mcObs","mcAlturaEstimada","mcCircBraco","mcCircPanturrilha","mcPesoEstimado","mcAlturaAlt","mcPesoAlt"].forEach(id=>document.getElementById(id).value="");}
+function renderMC(){let arr=banco.mc.filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));mcPaciente.textContent=paciente()?.nome||"nenhum";historicoMC.innerHTML=arr.map((x,i)=>{let ant=arr[i+1];let dif=ant?(x.peso-ant.peso).toFixed(1):null;return `<div class="item"><b>${esc(x.data)}</b> • ${x.peso} kg • IMC ${x.imc||"-"} ${dif!==null?`<span class="badge">${dif>0?"+":""}${dif} kg</span>`:""}<br>Braço: ${x.braco??"-"} cm • Antebraço: ${x.antebraco??"-"} cm<br>Abdômen: ${x.abdomen??"-"} cm • Coxa: ${x.coxa??"-"} cm • Panturrilha: ${x.panturrilha??"-"} cm<br>${x.obs?`📝 ${esc(x.obs)}`:''}<div class="actions"><button class="muted" onclick="editarMC('${x.id}')">✏️</button><button class="danger" onclick="excluirMC('${x.id}')">🗑️</button></div></div>`}).join("")||"Nenhum registro."}
+let chartMC=null;
+function desenharGraficoMC(){const el=document.getElementById("graficoMC");if(!el||typeof Chart==="undefined")return;const arr=banco.mc.filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>a.data.localeCompare(b.data));if(chartMC)chartMC.destroy();chartMC=new Chart(el,{type:"line",data:{labels:arr.map(x=>x.data),datasets:[{label:"Peso (kg)",data:arr.map(x=>x.peso),tension:.25,borderColor:"#4dabf7"},{label:"IMC",data:arr.map(x=>x.imc),tension:.25,borderColor:"#2ecc71"}]},options:{responsive:true,maintainAspectRatio:false}});}
+function editarMC(id){const x=banco.mc.find(v=>v.id===id);if(!x)return;const peso=prompt("Peso (kg):",x.peso);if(peso===null)return;x.peso=Number(peso)||x.peso;salvarBanco();}
+function excluirMC(id){if(confirm("Excluir?")){banco.mc=banco.mc.filter(x=>x.id!==id);salvarBanco();}}
+function salvarSinais(){if(!exigirPaciente())return;banco.sinais.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:sData.value||agoraLocal(),pressao:sPressao.value,fc:sFc.value,fr:sFr.value,temp:sTemp.value,sat:sSat.value,glicemia:sGlicemia.value,obs:sObs.value});["sData","sPressao","sFc","sFr","sTemp","sSat","sGlicemia","sObs"].forEach(id=>document.getElementById(id).value="");salvarBanco();}
+function renderSinais(){listaSinais.innerHTML=banco.sinais.filter(x=>x.pacienteId===pacienteAtual).slice().reverse().map(x=>`<div class="item"><b>${esc(x.data)}</b><br>PA ${esc(x.pressao)} • FC ${esc(x.fc)} • FR ${esc(x.fr)}<br>Temp. ${esc(x.temp)}°C • Sat. ${esc(x.sat)}% • Glicemia ${esc(x.glicemia)}<br>${esc(x.obs)}</div>`).join("")||"Nenhum."}
+function salvarMedicamento(){if(!exigirPaciente())return;if(!mNome.value.trim())return alert("Informe o medicamento.");banco.medicamentos.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,nome:mNome.value,dose:mDose.value,hora:mHora.value,via:mVia.value,frequencia:mFrequencia.value});mNome.value=mDose.value=mHora.value=mFrequencia.value="";salvarBanco()}
+function renderMedicamentos(){listaMedicamentos.innerHTML=banco.medicamentos.filter(x=>x.pacienteId===pacienteAtual).map(x=>`<div class="item">💊 <b>${esc(x.nome)}</b><br>Dose: ${esc(x.dose)} • ${esc(x.via)} • ⏰ ${esc(x.hora)}${x.frequencia?` • 🔄 ${esc(x.frequencia)}`:''}</div>`).join("")||"Nenhum."}
+function salvarCuidado(){if(!exigirPaciente())return;banco.cuidados.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:agoraLocal(),alimentacao:cuAlimentacao.checked,hidratacao:cuHidratacao.checked,banho:cuBanho.checked,higiene:cuHigiene.checked,curativo:cuCurativo.checked,decubito:cuDecubito.checked,obs:cuObs.value});cuObs.value="";[cuAlimentacao,cuHidratacao,cuBanho,cuHigiene,cuCurativo,cuDecubito].forEach(x=>x.checked=false);salvarBanco();alert("Salvo!")}
+function renderCuidados(){listaCuidados.innerHTML=banco.cuidados.filter(x=>x.pacienteId===pacienteAtual).slice().reverse().map(x=>`<div class="item"><b>${esc(x.data)}</b><br>${["alimentacao","hidratacao","banho","higiene","curativo","decubito"].map((k,i)=>x[k]?["🍽️ Alimentação","💧 Hidratação","🚿 Banho","🪥 Higiene","🩹 Curativo","🛏️ Decúbito"][i]:"").filter(Boolean).join(" • ")||"Nenhum"}</div>`).join("")||"Nenhum."}
+function salvarNecessidade(){if(!exigirPaciente())return;banco.necessidades.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:nData.value||agoraLocal(),diurese:nDiurese.checked,evacuacao:nEvacuacao.checked,fralda:nFralda.checked,coletor:nColetor.checked,colostomia:nColostomia.checked,volume:nVolume.value,bristol:nBristol.value,obs:nObs.value});["nVolume","nObs"].forEach(id=>document.getElementById(id).value="");[nDiurese,nEvacuacao,nFralda,nColetor,nColostomia].forEach(x=>x.checked=false);nBristol.value="";salvarBanco()}
+function renderNecessidades(){listaNecessidades.innerHTML=banco.necessidades.filter(x=>x.pacienteId===pacienteAtual).slice().reverse().map(x=>`<div class="item"><b>${esc(x.data)}</b><br>${x.diurese?"☑ Diurese":"☐ Diurese"} • ${x.evacuacao?"☑ Evacuação":"☐ Evacuação"} • ${x.fralda?"☑ Fralda":"☐ Fralda"}<br>Volume: ${esc(x.volume)||"-"} ml • Bristol: ${esc(x.bristol)||"-"}<br>${esc(x.obs)}</div>`).join("")||"Nenhum."}
+function salvarHidratacao(){if(!exigirPaciente())return;if(!hVolume.value)return alert("Informe o volume.");banco.hidratacao.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:hData.value||agoraLocal(),volume:+hVolume.value,tipo:hTipo.value,via:hVia.value,obs:hObs.value});hVolume.value='';hObs.value='';salvarBanco()}
+function renderHidratacao(){const lista=document.getElementById('listaHidratacao');const hoje=new Date().toISOString().slice(0,10);const registros=(banco.hidratacao||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));const totalHoje=registros.filter(x=>x.data.startsWith(hoje)).reduce((s,x)=>s+x.volume,0);document.getElementById('totalHidratacao').textContent=totalHoje;lista.innerHTML=registros.map(x=>`<div class="item"><b>${esc(x.data)}</b><br>💧 ${x.volume} ml • ${esc(x.tipo)||'-'} • Via: ${esc(x.via)||'-'}<br>${esc(x.obs)}</div>`).join('')||'Nenhum.';}
+function salvarAlimentacao(){if(!exigirPaciente())return;if(!aAlimento.value.trim())return alert("Informe o alimento.");banco.alimentacao.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:aData.value||agoraLocal(),refeicao:aRefeicao.value,alimento:aAlimento.value,aceitacao:aAceitacao.value,quantidade:aQuantidade.value,obs:aObs.value});aAlimento.value='';aQuantidade.value='';aObs.value='';salvarBanco()}
+function renderAlimentacao(){const lista=document.getElementById('listaAlimentacao');const registros=(banco.alimentacao||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));lista.innerHTML=registros.map(x=>`<div class="item"><b>${esc(x.data)}</b><br>🍽️ ${esc(x.refeicao)||'-'} • ${esc(x.alimento)}<br>Aceitação: ${esc(x.aceitacao)||'-'} • Quantidade: ${esc(x.quantidade)||'-'}<br>${esc(x.obs)}</div>`).join('')||'Nenhum.';}
+function calcularBraden(){const campos=['bPercepcao','bUmidade','bAtividade','bMobilidade','bNutricao','bFriccao'];let total=0;campos.forEach(id=>{const val=parseInt(document.getElementById(id).value)||0;total+=val;});document.getElementById('bScore').textContent=total;const risco=document.getElementById('bRisco');if(total<=0){risco.textContent='Aguardando';risco.style.background='rgba(255,255,255,0.05)';}else if(total<=9){risco.textContent='⚠️ MUITO ALTO';risco.style.background='rgba(255,71,87,0.15)';risco.style.color='#ff4757';}else if(total<=12){risco.textContent='⚠️ ALTO';risco.style.background='rgba(255,71,87,0.1)';risco.style.color='#ff4757';}else if(total<=14){risco.textContent='⚠️ MODERADO';risco.style.background='rgba(255,193,7,0.1)';risco.style.color='#ffc107';}else if(total<=18){risco.textContent='✅ BAIXO';risco.style.background='rgba(46,204,113,0.1)';risco.style.color='#2ecc71';}else{risco.textContent='✅ SEM RISCO';risco.style.background='rgba(46,204,113,0.1)';risco.style.color='#2ecc71';}}
+function salvarBraden(){if(!exigirPaciente())return;calcularBraden();const score=parseInt(document.getElementById('bScore').textContent)||0;banco.braden.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:bData.value||agoraLocal(),percepcao:bPercepcao.value,umidade:bUmidade.value,atividade:bAtividade.value,mobilidade:bMobilidade.value,nutricao:bNutricao.value,friccao:bFriccao.value,score:score});salvarBanco();}
+function renderBraden(){const lista=document.getElementById('listaBraden');const registros=(banco.braden||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));lista.innerHTML=registros.map(x=>`<div class="item"><b>${esc(x.data)}</b><br>🛏️ Score: ${x.score} - ${x.score<=9?'🔴 MUITO ALTO':x.score<=12?'🔴 ALTO':x.score<=14?'🟡 MODERADO':x.score<=18?'🟢 BAIXO':'🟢 SEM RISCO'}<br>Percepção: ${x.percepcao||'-'} • Umidade: ${x.umidade||'-'}<br>Atividade: ${x.atividade||'-'} • Mobilidade: ${x.mobilidade||'-'}<br>Nutrição: ${x.nutricao||'-'} • Fricção: ${x.friccao||'-'}</div>`).join('')||'Nenhum.';}
+function calcularGlasgow(){const campos=['glAbertura','glVerbal','glMotora'];let total=0;campos.forEach(id=>{const val=parseInt(document.getElementById(id).value)||0;total+=val;});document.getElementById('glScore').textContent=total;const cls=document.getElementById('glClassificacao');if(total>=13){cls.textContent='✅ Consciente';cls.style.background='rgba(46,204,113,0.1)';cls.style.color='#2ecc71';}else if(total>=9){cls.textContent='⚠️ Moderado';cls.style.background='rgba(255,193,7,0.1)';cls.style.color='#ffc107';}else{cls.textContent='🔴 Grave';cls.style.background='rgba(255,71,87,0.1)';cls.style.color='#ff4757';}}
+function salvarGlasgow(){if(!exigirPaciente())return;calcularGlasgow();const score=parseInt(document.getElementById('glScore').textContent)||0;banco.glasgow.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:glData.value||agoraLocal(),abertura:glAbertura.value,verbal:glVerbal.value,motora:glMotora.value,score:score});salvarBanco();alert("Glasgow salvo!");}
+function renderGlasgow(){const lista=document.getElementById('listaGlasgow');const registros=(banco.glasgow||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));lista.innerHTML=registros.map(x=>`<div class="item"><b>${esc(x.data)}</b><br>🧠 Glasgow: ${x.score}/15 - ${x.score>=13?'✅ Consciente':x.score>=9?'⚠️ Moderado':'🔴 Grave'}<br>Abertura: ${x.abertura||'-'} • Verbal: ${x.verbal||'-'} • Motora: ${x.motora||'-'}</div>`).join('')||'Nenhum.';}
+function calcularMorse(){const campos=['mHistorico','mDiagnostico','mAuxilio','mTerapia','mMarcha','mEstado'];let total=0;campos.forEach(id=>{const val=parseInt(document.getElementById(id).value)||0;total+=val;});document.getElementById('mScore').textContent=total;const risco=document.getElementById('mRisco');if(total<=24){risco.textContent='✅ Baixo';risco.style.background='rgba(46,204,113,0.1)';risco.style.color='#2ecc71';}else if(total<=44){risco.textContent='⚠️ Moderado';risco.style.background='rgba(255,193,7,0.1)';risco.style.color='#ffc107';}else{risco.textContent='🔴 Alto';risco.style.background='rgba(255,71,87,0.1)';risco.style.color='#ff4757';}}
+function salvarMorse(){if(!exigirPaciente())return;calcularMorse();const score=parseInt(document.getElementById('mScore').textContent)||0;banco.morse.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:mData.value||agoraLocal(),historico:mHistorico.value,diagnostico:mDiagnostico.value,auxilio:mAuxilio.value,terapia:mTerapia.value,marcha:mMarcha.value,estado:mEstado.value,score:score});salvarBanco();alert("Morse salvo!");}
+function renderMorse(){const lista=document.getElementById('listaMorse');const registros=(banco.morse||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));lista.innerHTML=registros.map(x=>`<div class="item"><b>${esc(x.data)}</b><br>🚶 Morse: ${x.score}/125 - ${x.score<=24?'✅ Baixo':x.score<=44?'⚠️ Moderado':'🔴 Alto'}<br>Quedas: ${x.historico||'-'} • Auxílio: ${x.auxilio||'-'}</div>`).join('')||'Nenhum.';}
+function salvarDor(){if(!exigirPaciente())return;banco.dor.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:dData.value||agoraLocal(),nivel:parseInt(document.getElementById('dNivel').value),local:document.getElementById('dLocal').value,tipo:document.getElementById('dTipo').value,obs:document.getElementById('dObs').value});document.getElementById('dObs').value='';salvarBanco();}
+function renderDor(){const lista=document.getElementById('listaDor');const registros=(banco.dor||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));lista.innerHTML=registros.map(x=>`<div class="item"><b>${esc(x.data)}</b><br>😣 Nível: ${x.nivel}/10 • ${esc(x.local)||'-'} • ${esc(x.tipo)||''}<br>${esc(x.obs)}</div>`).join('')||'Nenhum.';}
+function atualizarValorDor(){const v=document.getElementById('dNivel').value;document.getElementById('dValor').textContent=v+' / 10';const emojis=['😊','🙂','😐','😕','😟','😣','😫','😩','😰','😱','😭'];document.getElementById('dEmoji').textContent=emojis[parseInt(v)];}
+let chartDor=null;
+function desenharGraficoDor(){const el=document.getElementById('graficoDor');if(!el||typeof Chart==='undefined')return;const registros=(banco.dor||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>a.data.localeCompare(b.data));if(chartDor)chartDor.destroy();chartDor=new Chart(el,{type:'bar',data:{labels:registros.map(x=>x.data.substring(5,10)),datasets:[{label:'Nível de Dor',data:registros.map(x=>x.nivel),backgroundColor:'rgba(255,71,87,0.6)'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:10}}}});}
+function salvarGlicemia(){if(!exigirPaciente())return;if(!gValor.value)return alert("Informe o valor.");banco.glicemia.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:gData.value||agoraLocal(),periodo:gPeriodo.value,valor:+gValor.value,alimentacao:gAlimentacao.value,obs:gObs.value});gValor.value='';gObs.value='';salvarBanco();}
+function renderGlicemia(){const lista=document.getElementById('listaGlicemia');const registros=(banco.glicemia||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));lista.innerHTML=registros.map(x=>{const cor=x.valor<70?'danger':x.valor<100?'success':x.valor<140?'primary':'danger';return `<div class="item"><b>${esc(x.data)}</b><br>🩸 <span class="badge" style="background:${cor==='danger'?'rgba(255,71,87,0.15)':'rgba(46,204,113,0.1)'};color:${cor==='danger'?'#ff4757':'#2ecc71'}">${x.valor} mg/dL</span> • ${esc(x.periodo)||'-'} • ${esc(x.alimentacao)||''}<br>${esc(x.obs)}</div>`}).join('')||'Nenhum.';}
+let chartGlicemia=null;
+function desenharGraficoGlicemia(){const el=document.getElementById('graficoGlicemia');if(!el||typeof Chart==='undefined')return;const registros=(banco.glicemia||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>a.data.localeCompare(b.data));if(chartGlicemia)chartGlicemia.destroy();chartGlicemia=new Chart(el,{type:'line',data:{labels:registros.map(x=>x.data.substring(5,10)),datasets:[{label:'Glicemia (mg/dL)',data:registros.map(x=>x.valor),borderColor:'#9c27b0',tension:.3}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true}}}});}
+function salvarAnotacao(){if(!exigirPaciente())return;if(!document.getElementById('aNota').value.trim())return alert("Digite uma anotação.");banco.anotacoes.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,data:agoraLocal(),texto:document.getElementById('aNota').value});document.getElementById('aNota').value='';salvarBanco();}
+function renderAnotacoes(){const lista=document.getElementById('listaAnotacoes');const registros=(banco.anotacoes||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));lista.innerHTML=registros.map(x=>`<div class="item"><b>${esc(x.data)}</b><br>${esc(x.texto)}<div class="actions"><button class="danger" onclick="excluirAnotacao('${x.id}')">🗑️</button></div></div>`).join('')||'Nenhum.';}
+function excluirAnotacao(id){if(confirm("Excluir?")){banco.anotacoes=banco.anotacoes.filter(x=>x.id!==id);salvarBanco();}}
+function salvarLembrete(){if(!exigirPaciente())return;if(!lTitulo.value.trim())return alert("Informe o título.");banco.lembretes.push({id:crypto.randomUUID(),pacienteId:pacienteAtual,titulo:lTitulo.value,data:lData.value||agoraLocal(),tipo:lTipo.value,obs:lObs.value,prioridade:lPrioridade.value,status:'pendente'});lTitulo.value='';lObs.value='';salvarBanco();}
+function renderLembretes(){const lista=document.getElementById('listaLembretes');const hoje=new Date();const registros=(banco.lembretes||[]).filter(x=>x.pacienteId===pacienteAtual).sort((a,b)=>b.data.localeCompare(a.data));const pendentes=registros.filter(x=>x.status==='pendente').length;
+const badgeNav=document.getElementById('badgeNav');const badgeSidebar=document.getElementById('badgeSidebar');
+if(pendentes>0){badgeNav.style.display='flex';badgeNav.textContent=pendentes;badgeSidebar.style.display='flex';badgeSidebar.textContent=pendentes;}else{badgeNav.style.display='none';badgeSidebar.style.display='none';}
+lista.innerHTML=registros.map(x=>{const atrasado=new Date(x.data)<hoje&&x.status==='pendente';return `<div class="lembrete ${x.status==='pendente'?'pendente':'ativo'}"><div><span class="status-indicador ${x.status==='pendente'?atrasado?'status-critico':'status-alerta':'status-ok'}"></span><b>${esc(x.titulo)}</b> ${x.prioridade==='alta'?'🔴':''}<br><span class="small">📅 ${esc(x.data)} • ${esc(x.tipo)}</span><br>${esc(x.obs)}</div><div class="actions"><button class="success" onclick="concluirLembrete('${x.id}')">✅</button><button class="danger" onclick="excluirLembrete('${x.id}')">🗑️</button></div></div>`;}).join('')||'Nenhum lembrete.';}
+function concluirLembrete(id){const l=banco.lembretes.find(x=>x.id===id);if(l)l.status='concluido';salvarBanco();}
+function excluirLembrete(id){if(confirm("Excluir?")){banco.lembretes=banco.lembretes.filter(x=>x.id!==id);salvarBanco();}}
+function renderAgenda(){
+const mes=document.getElementById('agendaMes').value||new Date().toISOString().slice(0,7);
+const [ano,mesNum]=mes.split('-').map(Number);
+const grid=document.getElementById('agendaGrid');
+grid.innerHTML='<div style="font-weight:bold;text-align:center;padding:3px;background:rgba(255,255,255,0.03);border-radius:5px;font-size:10px;color:#556688">Dom</div><div style="font-weight:bold;text-align:center;padding:3px;background:rgba(255,255,255,0.03);border-radius:5px;font-size:10px;color:#556688">Seg</div><div style="font-weight:bold;text-align:center;padding:3px;background:rgba(255,255,255,0.03);border-radius:5px;font-size:10px;color:#556688">Ter</div><div style="font-weight:bold;text-align:center;padding:3px;background:rgba(255,255,255,0.03);border-radius:5px;font-size:10px;color:#556688">Qua</div><div style="font-weight:bold;text-align:center;padding:3px;background:rgba(255,255,255,0.03);border-radius:5px;font-size:10px;color:#556688">Qui</div><div style="font-weight:bold;text-align:center;padding:3px;background:rgba(255,255,255,0.03);border-radius:5px;font-size:10px;color:#556688">Sex</div><div style="font-weight:bold;text-align:center;padding:3px;background:rgba(255,255,255,0.03);border-radius:5px;font-size:10px;color:#556688">Sab</div>';
+const diasNoMes=new Date(ano,mesNum,0).getDate();
+const primeiroDia=new Date(ano,mesNum-1,1).getDay();
+for(let i=0;i<primeiroDia;i++){grid.innerHTML+='<div style="padding:3px;text-align:center;opacity:0.3;font-size:10px">-</div>';}
+for(let dia=1;dia<=diasNoMes;dia++){
+const dataStr=String(ano)+'-'+String(mesNum).padStart(2,'0')+'-'+String(dia).padStart(2,'0');
+const temEvento=banco.cuidados.some(x=>x.pacienteId===pacienteAtual&&x.data.startsWith(dataStr))||banco.necessidades.some(x=>x.pacienteId===pacienteAtual&&x.data.startsWith(dataStr));
+grid.innerHTML+=`<div style="padding:3px;text-align:center;border-radius:5px;font-size:10px;background:${temEvento?'rgba(46,204,113,0.1)':'transparent'};border:${temEvento?'1px solid rgba(46,204,113,0.3)':'1px solid rgba(255,255,255,0.04)'}">${dia}</div>`;
+}
+const eventos=[];
+banco.cuidados.filter(x=>x.pacienteId===pacienteAtual&&x.data.startsWith(mes)).forEach(x=>eventos.push({data:x.data,tipo:'❤️ Cuidados',txt:Object.keys(x).filter(k=>x[k]===true&&['alimentacao','hidratacao','banho','higiene','curativo','decubito'].includes(k)).map(k=>({alimentacao:'🍽️',hidratacao:'💧',banho:'🚿',higiene:'🪥',curativo:'🩹',decubito:'🛏️'})[k]).join(' ')}));
+banco.necessidades.filter(x=>x.pacienteId===pacienteAtual&&x.data.startsWith(mes)).forEach(x=>eventos.push({data:x.data,tipo:'🚽 Necessidades',txt:`Diurese ${x.diurese?'✅':'❌'} Evacuação ${x.evacuacao?'✅':'❌'}`}));
+banco.lembretes.filter(x=>x.pacienteId===pacienteAtual&&x.status==='pendente'&&x.data.startsWith(mes)).forEach(x=>eventos.push({data:x.data,tipo:'⏰ Lembrete',txt:x.titulo}));
+eventos.sort((a,b)=>a.data.localeCompare(b.data));
+document.getElementById('listaEventosAgenda').innerHTML=eventos.map(e=>`<div class="item"><b>${esc(e.data)}</b> • ${esc(e.tipo)}<br>${esc(e.txt)}</div>`).join('')||'Nenhum evento.';
+}
+function verificarAlertas(){
+const container=document.getElementById('alertasContainer');const p=paciente();if(!p){container.innerHTML='<p class="small">Selecione um paciente.</p>';return;}let alertas=[];
+const glicemias=(banco.glicemia||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+if(glicemias.length>0){const ult=glicemias[0];if(ult.valor<70)alertas.push('⚠️ Glicemia BAIXA: '+ult.valor+' mg/dL');if(ult.valor>180)alertas.push('⚠️ Glicemia ALTA: '+ult.valor+' mg/dL');}
+const sinais=(banco.sinais||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+if(sinais.length>0){const ult=sinais[0];if(ult.pressao){const parts=ult.pressao.split('x');if(parts.length===2){const sist=parseInt(parts[0]),diast=parseInt(parts[1]);if(sist>140)alertas.push('⚠️ Pressão SISTÓLICA alta: '+ult.pressao);if(diast>90)alertas.push('⚠️ Pressão DIASTÓLICA alta: '+ult.pressao);}}}
+const bradens=(banco.braden||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+if(bradens.length>0){const ult=bradens[0];if(ult.score<=12)alertas.push('⚠️ Risco de úlcera: '+ult.score+' pts');}
+const lembretes=(banco.lembretes||[]).filter(x=>x.pacienteId===p.id&&x.status==='pendente');
+if(lembretes.length>0)alertas.push('🔔 '+lembretes.length+' lembrete(s) pendente(s)');
+const glasgow=(banco.glasgow||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+if(glasgow.length>0){const ult=glasgow[0];if(ult.score<9)alertas.push('🔴 Glasgow GRAVE: '+ult.score+'/15');}
+const morse=(banco.morse||[]).filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+if(morse.length>0){const ult=morse[0];if(ult.score>44)alertas.push('🔴 Alto risco de queda: '+ult.score+' pts');}
+if(alertas.length===0)alertas.push('✅ Nenhum alerta crítico.');
+container.innerHTML=alertas.map(a=>`<div class="alerta">${a}</div>`).join('');
+const resumo=document.getElementById('resumoSaude');const hoje=new Date().toISOString().slice(0,10);
+const hidratacaoHoje=(banco.hidratacao||[]).filter(x=>x.pacienteId===p.id&&x.data.startsWith(hoje)).reduce((s,x)=>s+x.volume,0);
+resumo.innerHTML=`<div class="grid grid-3"><div class="stat"><b>${hidratacaoHoje}</b><span class="label">💧 Hidratação (ml)</span></div>
+<div class="stat"><b>${(banco.alimentacao||[]).filter(x=>x.pacienteId===p.id&&x.data.startsWith(hoje)).length}</b><span class="label">🍽️ Refeições</span></div>
+<div class="stat"><b>${(banco.cuidados||[]).filter(x=>x.pacienteId===p.id&&x.data.startsWith(hoje)).length}</b><span class="label">❤️ Cuidados</span></div></div>`;
+}
+function desenharGraficoTendencias(){
+const el=document.getElementById('graficoTendencias');if(!el||typeof Chart==='undefined')return;
+const p=paciente();if(!p){el.style.display='none';return;}el.style.display='block';
+const mc=banco.mc.filter(x=>x.pacienteId===p.id).sort((a,b)=>a.data.localeCompare(b.data));
+const glic=banco.glicemia.filter(x=>x.pacienteId===p.id).sort((a,b)=>a.data.localeCompare(b.data));
+const dor=banco.dor.filter(x=>x.pacienteId===p.id).sort((a,b)=>a.data.localeCompare(b.data));
+const labels=mc.map(x=>x.data.substring(5,10));
+if(window.chartTendencias)window.chartTendencias.destroy();
+window.chartTendencias=new Chart(el,{type:'line',data:{labels:labels.length>0?labels:['Sem dados'],datasets:[
+{label:'Peso (kg)',data:mc.map(x=>x.peso),borderColor:'#4dabf7',tension:.3,yAxisID:'y'},
+{label:'Glicemia (mg/dL)',data:glic.slice(-10).map(x=>x.valor),borderColor:'#9c27b0',tension:.3,yAxisID:'y1'},
+{label:'Dor (0-10)',data:dor.slice(-10).map(x=>x.nivel),borderColor:'#ff4757',tension:.3,yAxisID:'y'}
+]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,position:'left'},y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false}}}}});
+}
+function renderLinhaTempo(){
+const p=paciente();if(!p){linhaTempo.innerHTML="<p class='small'>Selecione um paciente.</p>";return}
+const eventos=[];
+banco.mc.filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"📏 Massa",txt:`${x.peso} kg • IMC ${x.imc||"-"}`}));
+banco.sinais.filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"🩺 Sinais",txt:`PA ${x.pressao||"-"} • FC ${x.fc||"-"}`}));
+banco.medicamentos.filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.hora||"",tipo:"💊 Medicação",txt:`${x.nome} • ${x.dose||"-"}`}));
+banco.necessidades.filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"🚽 Necess.",txt:`Diurese ${x.diurese?"sim":"não"}`}));
+banco.cuidados.filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"❤️ Cuidados",txt:"Checklist"}));
+banco.plantoes.filter(x=>x.pacienteId===p.id).forEach(x=>{let c=banco.cuidadores.find(c=>c.id===x.cuidadorId);eventos.push({data:x.data,tipo:"👨‍⚕️ Plantão",txt:`${c?.nome||"Cuidador"} • ${x.entrada} → ${x.saida}`})});
+(banco.dor||[]).filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"😣 Dor",txt:`Nível ${x.nivel}/10`}));
+(banco.glicemia||[]).filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"🩸 Glicemia",txt:`${x.valor} mg/dL`}));
+(banco.hidratacao||[]).filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"💧 Hidratação",txt:`${x.volume} ml`}));
+(banco.alimentacao||[]).filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"🍽️ Alimentação",txt:`${x.alimento}`}));
+(banco.braden||[]).filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"🛏️ Braden",txt:`Score ${x.score}`}));
+(banco.glasgow||[]).filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"🧠 Glasgow",txt:`${x.score}/15`}));
+(banco.morse||[]).filter(x=>x.pacienteId===p.id).forEach(x=>eventos.push({data:x.data,tipo:"🚶 Morse",txt:`${x.score}/125`}));
+eventos.sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+linhaTempo.innerHTML=eventos.map(e=>`<div class="item"><b>${esc(e.tipo)}</b><br><span class="small">${esc(e.data)}</span><br>${esc(e.txt)}</div>`).join("")||"Nenhum evento.";
+}
+function gerarQRCode(){
+const container=document.getElementById('qrContainer');
+const dados=JSON.stringify(banco);
+if(typeof QRCode !== 'undefined'){
+container.innerHTML='';new QRCode(container,{text:dados,width:200,height:200});
+alert('QR Code gerado!');
+}else{container.innerHTML='<p class="small">Biblioteca não carregada.</p>';}
+}
+function textoRelatorio(){
+let p=paciente();if(!p)return "Nenhum paciente selecionado.";
+let mc=banco.mc.filter(x=>x.pacienteId===p.id).sort((a,b)=>b.data.localeCompare(a.data)),
+s=banco.sinais.filter(x=>x.pacienteId===p.id),
+m=banco.medicamentos.filter(x=>x.pacienteId===p.id),
+n=banco.necessidades.filter(x=>x.pacienteId===p.id),
+c=banco.cuidados.filter(x=>x.pacienteId===p.id),
+pl=banco.plantoes.filter(x=>x.pacienteId===p.id),
+dor=(banco.dor||[]).filter(x=>x.pacienteId===p.id),
+glic=(banco.glicemia||[]).filter(x=>x.pacienteId===p.id),
+hidr=(banco.hidratacao||[]).filter(x=>x.pacienteId===p.id),
+ali=(banco.alimentacao||[]).filter(x=>x.pacienteId===p.id),
+brad=(banco.braden||[]).filter(x=>x.pacienteId===p.id),
+glas=(banco.glasgow||[]).filter(x=>x.pacienteId===p.id),
+mors=(banco.morse||[]).filter(x=>x.pacienteId===p.id),
+lem=(banco.lembretes||[]).filter(x=>x.pacienteId===p.id);
+return `📋 RELATÓRIO COMPLETO - CUIDARE
+
+👤 PACIENTE
+Nome: ${p.nome}
+Idade: ${idade(p.nascimento)}
+Diagnóstico: ${p.diagnostico||"-"}
+Alergias: ${p.alergias||"-"}
+Responsável: ${p.responsavel||"-"}
+Telefone: ${p.telefone||"-"}
+
+📏 MASSA: ${mc.length} • Último peso: ${mc[0]?.peso??"-"} kg • IMC: ${mc[0]?.imc??"-"}
+🩺 SINAIS: ${s.length} • Última PA: ${s[0]?.pressao||"-"} • FC: ${s[0]?.fc||"-"}
+💊 MEDICAMENTOS: ${m.length}
+🚽 NECESSIDADES: ${n.length}
+❤️ CUIDADOS: ${c.length}
+👨‍⚕️ PLANTÕES: ${pl.length}
+
+😣 DOR: ${dor.length} • Última: ${dor[0]?`${dor[0].nivel}/10`:'-'}
+🩸 GLICEMIA: ${glic.length} • Última: ${glic[0]?.valor??'-'} mg/dL
+💧 HIDRATAÇÃO: ${hidr.length} • Total hoje: ${hidr.filter(x=>x.data.startsWith(new Date().toISOString().slice(0,10))).reduce((s,x)=>s+x.volume,0)} ml
+🍽️ ALIMENTAÇÃO: ${ali.length}
+🛏️ BRADEN: ${brad.length} • Último: ${brad[0]?.score??'-'}
+🧠 GLASGOW: ${glas.length} • Último: ${glas[0]?.score??'-'}/15
+🚶 MORSE: ${mors.length} • Último: ${mors[0]?.score??'-'}/125
+⏰ LEMBRETES: ${lem.filter(l=>l.status==='pendente').length} pendentes
+
+CUIDARE - Cuidar · Incluir · Transformar
+Gerado em: ${new Date().toLocaleString("pt-BR")}`}
+function gerarRelatorio(){let t=textoRelatorio();document.getElementById('relatorio').innerHTML=`<pre style="white-space:pre-wrap;font-size:12px;color:#8899bb">${esc(t)}</pre>`}
+async function compartilharWhatsApp(){let t=textoRelatorio();if(t.startsWith("Nenhum"))return alert("Selecione um paciente.");try{if(navigator.share){await navigator.share({title:"Relatório CUIDARE",text:t});return}}catch(e){}window.location.href="https://wa.me/?text="+encodeURIComponent(t)}
+function exportarPDF(){const el=document.getElementById('relatorio');if(!el.textContent.trim()||el.textContent.includes("Nenhum"))return alert("Gere um relatório primeiro.");html2pdf().from(el).save('relatorio-cuidare.pdf');}
+function exportarCSV(){let t=textoRelatorio();if(t.startsWith("Nenhum"))return alert("Selecione um paciente.");const blob=new Blob([t],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='relatorio-'+hojeInput()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
+function baixarBackup(){
+const payload={versao:5,geradoEm:new Date().toISOString(),dados:banco,pacienteAtual};
+const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-cuidare-"+hojeInput()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+}
+function restaurarBackup(ev){
+const file=ev.target.files[0];if(!file)return;
+const r=new FileReader();
+r.onload=()=>{try{const p=JSON.parse(r.result),dados=p.dados||p;if(!dados.pacientes||!dados.cuidadores)throw Error("Inválido");if(!confirm("Restaurar backup?"))return;banco=dados;pacienteAtual=p.pacienteAtual||"";localStorage.setItem(KEY+"_paciente",pacienteAtual);salvarBanco();alert("Restaurado!");}catch(e){alert("Erro ao restaurar.")}};
+r.readAsText(file);ev.target.value="";
+}
+function limparDados(){if(confirm("ATENÇÃO: apagar TODOS os dados?")){localStorage.removeItem(KEY);localStorage.removeItem(KEY+"_paciente");location.reload();}}
+function atualizarTudo(){
+nPac.textContent=banco.pacientes.length;nCui.textContent=banco.cuidadores.length;nMed.textContent=banco.medicamentos.length;nPla.textContent=banco.plantoes.length;
+renderPacientes();renderCuidadores();renderMC();renderSinais();renderMedicamentos();renderCuidados();renderNecessidades();renderHidratacao();renderPlantoes();renderLinhaTempo();
+renderDor();renderGlicemia();renderAlimentacao();renderBraden();renderAnotacoes();renderLembretes();renderGlasgow();renderMorse();
+if(document.getElementById("avaliacoes")?.classList.contains("active")){desenharGraficoMC();desenharGraficoDor();desenharGraficoGlicemia();}
+if(document.getElementById("inicio")?.classList.contains("active"))desenharGraficoTendencias();
+let p=paciente();resumoPaciente.innerHTML=p?`<b>${esc(p.nome)}</b><br>${esc(idade(p.nascimento))} • ${esc(p.diagnostico)}<br><span class="badge">Paciente ativo</span>`:"Nenhum paciente selecionado.";
+verificarAlertas();
+if(document.getElementById("cuidados")?.classList.contains("active"))cdPaciente.textContent=paciente()?.nome||"nenhum";
+}
+mcData.value=hojeInput();sData.value=agoraLocal();nData.value=agoraLocal();plData.value=hojeInput();dData.value=agoraLocal();gData.value=agoraLocal();hData.value=agoraLocal();aData.value=agoraLocal();bData.value=agoraLocal();glData.value=agoraLocal();mData.value=agoraLocal();lData.value=agoraLocal();document.getElementById('agendaMes').value=new Date().toISOString().slice(0,7);
+document.querySelectorAll('#bPercepcao,#bUmidade,#bAtividade,#bMobilidade,#bNutricao,#bFriccao').forEach(el=>el.onchange=calcularBraden);
+document.querySelectorAll('#glAbertura,#glVerbal,#glMotora').forEach(el=>el.onchange=calcularGlasgow);
+document.querySelectorAll('#mHistorico,#mDiagnostico,#mAuxilio,#mTerapia,#mMarcha,#mEstado').forEach(el=>el.onchange=calcularMorse);
+atualizarTudo();
+</script>
+</body>
+</html>
